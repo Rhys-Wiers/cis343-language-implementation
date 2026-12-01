@@ -1,13 +1,14 @@
 # Hashbrown
 
-A Lox-style language implementation in C++. **Status:** the scanner is done; AST, parser, and interpreter are next.
+A Lox-style language implementation in C++.
 
 ## Build and run
 
 Requires a C++17 compiler.
 
 ```bash
-g++ -std=c++17 -Isrc src/*.cpp -o hashbrown
+cmake -B build
+cmake --build build
 
 ./hashbrown            # REPL (Ctrl-D to exit)
 ./hashbrown file.hb    # scan a file
