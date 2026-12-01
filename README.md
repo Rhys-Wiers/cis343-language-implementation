@@ -48,10 +48,4 @@ src/
 └── error.h/.cpp    # report_error(), had_error(), reset_error()
 ```
 
-## Roadmap
-
-- [ ] Expression grammar, AST nodes, AST printer
-- [ ] Parser
-- [ ] Interpreter
-
 AI-assisted snippets are marked with `start AI code` / `end AI code` comments in the source.
