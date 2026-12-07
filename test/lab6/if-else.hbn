@@ -1,0 +1,17 @@
+if (true) print "if-true"; # Expected: if-true
+if (false) print "bad"; else print "else-false"; # Expected: else-false
+
+# Truthiness: 0 and "" are truthy; nil and false are falsy
+if (0) print "zero is truthy"; # Expected: zero is truthy
+if ("") print "empty string is truthy"; # Expected: empty string is truthy
+if (nil) print "bad"; else print "nil is falsy"; # Expected: nil is falsy
+
+# Dangling else binds to the nearest inner if
+if (true)
+  if (false) print "bad";
+  else print "inner else"; # Expected: inner else
+
+if (false)
+  if (true) print "bad";
+  else print "bad";
+print "after dangling else"; # Expected: after dangling else

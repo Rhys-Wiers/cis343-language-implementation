@@ -1,0 +1,1 @@
+else print "bad"; # [line 1] Error at 'else': Expected expression.

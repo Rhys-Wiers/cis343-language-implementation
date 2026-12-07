@@ -2,7 +2,6 @@
 #include <cmath>
 #include <iostream>
 #include <memory>
-#include <mutex>
 #include <utility>
 #include <variant>
 
@@ -32,6 +31,20 @@ void Evaluator::visit_var_stmt(const VariableStmt &stmt) {
 	}
 
 	env_->define(stmt.name.lexeme, std::move(value));
+}
+
+void Evaluator::visit_if(const IfStmt &stmt) {
+	if (is_truthy(evaluate(*stmt.condition))) {
+		evaluate(*stmt.then_branch);
+	} else if (stmt.else_branch != nullptr) {
+		evaluate(*stmt.else_branch);
+	}
+}
+
+void Evaluator::visit_while(const WhileStmt &stmt) {
+	while (is_truthy(evaluate(*stmt.condition))) {
+		evaluate(*stmt.body);
+	}
 }
 
 void Evaluator::visit_block(const Block &stmt) {

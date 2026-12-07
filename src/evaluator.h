@@ -22,6 +22,8 @@ class Evaluator : public Visitor, public StmtVisitor {
 	void visit_expression_stmt(const ExpressionStmt &stmt) override;
 	void visit_print_stmt(const PrintStmt &stmt) override;
 	void visit_var_stmt(const VariableStmt &stmt) override;
+	void visit_if(const IfStmt &stmt) override;
+	void visit_while(const WhileStmt &stmt) override;
 	void visit_block(const Block &stmt) override;
 
 	// Expression Evaluation

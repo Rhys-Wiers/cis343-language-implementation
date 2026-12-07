@@ -34,6 +34,9 @@ class Parser {
 	StmtPtr print_statement();
 	StmtPtr expression_statement();
 	StmtPtr var_declaration();
+	StmtPtr if_statement();
+	StmtPtr while_statement();
+	StmtPtr for_statement();
 	std::vector<StmtPtr> block();
 
 	// grammar rules, in order of precedence

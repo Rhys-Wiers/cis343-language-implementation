@@ -1,6 +1,4 @@
 #include "token.h"
-#include <iomanip>
-#include <sstream>
 
 std::string to_string(TokenType type) {
 	switch (type) {

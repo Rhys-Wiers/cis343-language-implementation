@@ -1,7 +1,6 @@
 #include "scanner.h"
 #include "error.h"
 #include "token.h"
-#include <cctype>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -106,7 +105,7 @@ void Scanner::scan_number() {
 		if (peek() == '+' || peek() == '-')
 			advance();
 		if (!is_digit(peek())) {
-			report_error(line_, "Malformed exponent in number.");
+			report_error(line_, "Missing exponent in number.");
 			return;
 		}
 		while (is_digit(peek())) {

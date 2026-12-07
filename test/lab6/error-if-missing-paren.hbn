@@ -1,0 +1,1 @@
+if true) print "bad"; # Error at 'true': Expected '(' after 'if'.

@@ -1,0 +1,37 @@
+# Standard for loop with var initializer
+for (var i = 0; i < 3; i = i + 1) {
+  print i;
+}
+# Expected: 0
+# Expected: 1
+# Expected: 2
+
+# Loop variable 'i' should be out of scope here; redeclaring it at top level must succeed
+var i = "outer i";
+print i; # Expected: outer i
+
+# Omitted initializer and increment (while-style for loop)
+var j = 10;
+for (; j < 13; ) {
+  print j;
+  j = j + 1;
+}
+# Expected: 10
+# Expected: 11
+# Expected: 12
+
+# Fibonacci sequence (classic Crafting Interpreters test)
+var a = 0;
+var temp;
+for (var b = 1; a < 10; b = temp + b) {
+  print a;
+  temp = a;
+  a = b;
+}
+# Expected: 0
+# Expected: 1
+# Expected: 1
+# Expected: 2
+# Expected: 3
+# Expected: 5
+# Expected: 8

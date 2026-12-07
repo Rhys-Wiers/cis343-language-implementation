@@ -4,8 +4,8 @@
 #include "token.h"
 #include <iostream>
 #include <memory>
-#include <stdexcept>
 #include <utility>
+#include <vector>
 
 Parser::Parser(std::vector<Token> tokens) : tokens_(std::move(tokens)) {}
 
@@ -40,8 +40,14 @@ StmtPtr Parser::declaration() {
 
 StmtPtr Parser::statement() {
 	try {
-		if (match({TokenType::Print})) {
+		if (match({TokenType::If})) {
+			return if_statement();
+		} else if (match({TokenType::Print})) {
 			return print_statement();
+		} else if (match({TokenType::While})) {
+			return while_statement();
+		} else if (match({TokenType::For})) {
+			return for_statement();
 		} else if (match({TokenType::LeftBrace})) {
 			return std::make_unique<Block>(block());
 		}
@@ -74,6 +80,82 @@ StmtPtr Parser::var_declaration() {
 
 	consume(TokenType::SemiColon, "Expected ';' after variable declaration.");
 	return std::make_unique<VariableStmt>(std::move(name), std::move(initializer));
+}
+
+StmtPtr Parser::if_statement() {
+	consume(TokenType::LeftParen, "Expected '(' after 'if'.");
+	ExprPtr condition = expression();
+	consume(TokenType::RightParen, "Expected ')' after if condition.");
+
+	StmtPtr then_branch = statement();
+	StmtPtr else_branch = nullptr;
+	if (match({TokenType::Else})) {
+		else_branch = statement();
+	}
+
+	return std::make_unique<IfStmt>(
+		std::move(condition),
+		std::move(then_branch),
+		std::move(else_branch));
+}
+
+StmtPtr Parser::while_statement() {
+	consume(TokenType::LeftParen, "Expected '(' after 'while'.");
+	ExprPtr condition = expression();
+	consume(TokenType::RightParen, "Expected ')' after while condition.");
+
+	StmtPtr body = statement();
+
+	return std::make_unique<WhileStmt>(
+		std::move(condition),
+		std::move(body));
+}
+
+StmtPtr Parser::for_statement() {
+	consume(TokenType::LeftParen, "Expected '(' after 'for'.");
+	StmtPtr initializer = nullptr;
+	if (match({TokenType::SemiColon})) {
+		initializer = nullptr;
+	} else if (match({TokenType::Var})) {
+		initializer = var_declaration();
+	} else {
+		initializer = expression_statement();
+	}
+
+	ExprPtr condition = nullptr;
+	if (!check(TokenType::SemiColon)) {
+		condition = expression();
+	}
+	consume(TokenType::SemiColon, "Expected ';' after loop condition.");
+
+	ExprPtr increment = nullptr;
+	if (!check(TokenType::RightParen)) {
+		increment = expression();
+	}
+	consume(TokenType::RightParen, "Expected ')' after increment clause.");
+
+	StmtPtr body = statement();
+
+	if (increment != nullptr) {
+		std::vector<StmtPtr> body_stmts;
+		body_stmts.push_back(std::move(body));
+		body_stmts.push_back(std::make_unique<ExpressionStmt>(std::move(increment)));
+		body = std::make_unique<Block>(std::move(body_stmts));
+	}
+
+	if (condition == nullptr) {
+		condition = std::make_unique<LiteralExpr>(true);
+	}
+	body = std::make_unique<WhileStmt>(std::move(condition), std::move(body));
+
+	if (initializer != nullptr) {
+		std::vector<StmtPtr> loop_stmts;
+		loop_stmts.push_back(std::move(initializer));
+		loop_stmts.push_back(std::move(body));
+		body = std::make_unique<Block>(std::move(loop_stmts));
+	}
+
+	return body;
 }
 
 std::vector<StmtPtr> Parser::block() {

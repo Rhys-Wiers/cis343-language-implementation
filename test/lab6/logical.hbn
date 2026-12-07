@@ -1,0 +1,17 @@
+# Value semantics (returns the deciding operand, not bool)
+print "hi" || 2; # Expected: hi
+print nil  || "yes"; # Expected: yes
+print nil && "no"; # Expected: nil
+print "first" && "second"; # Expected: second
+
+# Short-circuiting (right-hand side must NOT execute)
+var x = "unchanged";
+true || (x = "mutated");
+print x; # Expected: unchanged
+
+false && (x = "mutated");
+print x; # Expected: unchanged
+
+# Precedence: 'and' binds tighter than 'or'
+print false && false || true; # Expected: true
+print true || false && false; # Expected: true

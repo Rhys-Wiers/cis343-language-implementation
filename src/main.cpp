@@ -4,7 +4,7 @@
 #include "parser.h"
 #include "scanner.h"
 #include "token.h"
-#include "value.h"
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -16,8 +16,8 @@ static Evaluator evaluator;
 
 void run(std::string &source) {
 	Scanner scanner(source);
-
 	Parser parser(scanner.scan_tokens());
+
 	std::vector<StmtPtr> statements = parser.parse();
 	if (parser.had_error())
 		return;
@@ -31,14 +31,9 @@ void run(std::string &source) {
 	} catch (const RuntimeError &error) {
 		std::cerr << "[line " << error.op_.line << "] " << error.what() << '\n';
 	}
-
-	/* for (const Token &token : tokens) {
-		std::cout << to_string(token.type) << " " << token.lexeme << " "
-				  << to_string(token.literal) << "\n";
-	}*/
 }
 
-int run_file(char *file) {
+int run_file(char *file, int mode) {
 	// locate file
 	std::ifstream my_file(file);
 
@@ -55,6 +50,8 @@ int run_file(char *file) {
 
 	Scanner scanner(content);
 	Parser parser(scanner.scan_tokens());
+	AstPrinter printer;
+
 	std::vector<StmtPtr> statements = parser.parse();
 	if (parser.had_error()) {
 		my_file.close();
@@ -64,7 +61,10 @@ int run_file(char *file) {
 	try {
 		for (const auto &stmt : statements) {
 			if (stmt) {
-				evaluator.evaluate(*stmt);
+				if (mode == 0)
+					evaluator.evaluate(*stmt);
+				else
+					printer.print(*stmt);
 			}
 		}
 	} catch (const RuntimeError &error) {
@@ -106,12 +106,17 @@ int main(int argc, char *argv[]) {
 	// check mode
 	if (argc == 1) {
 		enter_repl();
+		return 0;
 	} else if (argc == 2) {
-		return run_file(argv[1]);
-	} else if (argc > 2) {
-		std::cout << "Too many arguments. Only one file allowed at a time."
-				  << '\n';
-		return 64;
+		return run_file(argv[1], 0);
+	} else if (argc == 3) {
+		if (std::strcmp(argv[1], "-ast")) {
+			return run_file(argv[2], 1);
+		} else if (std::strcmp(argv[2], "-ast")) {
+			return run_file(argv[1], 1);
+		}
 	}
-	return 0;
+	std::cout << "Too many arguments. Only one file allowed at a time."
+			  << '\n';
+	return 64;
 }

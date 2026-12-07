@@ -1,0 +1,2 @@
+for (var k = 0; k < 1; k = k + 1) {}
+print k; # Expected runtime error: Undefined variable 'k'.
