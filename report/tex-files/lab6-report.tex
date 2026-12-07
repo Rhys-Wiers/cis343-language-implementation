@@ -228,9 +228,26 @@ if (initializer != nullptr) {
 return body;
             \end{minted}
 
+            This desugaring works because it collects the statements it needs (initialization of counter, condition, increment) and then builds a block of statements from the ground up that includes the necessary initialization, while loop, and increment statements.
+
         \item \textbf{Logical Operators.}
+            I already had logical operators implemented previously, but below includes an example of both being used
+            \begin{minted}{python}
+print (true && true); #Expected: true
+print (true && false); #Expected: false
+print (false && false); #Expected: false
+print (false || false); #Expected: false
+print (true || false); #Expected: true
+print ((true || false) && false); #Expected: false
+            \end{minted}
 
             \begin{minted}{bash}
+true
+false
+false
+false
+true
+false
             \end{minted}
         
         \item \textbf{Test Cases:}
@@ -242,177 +259,8 @@ cmake --build build
                    
             Then run the bash script from the root directory:
             \begin{minted}{bash}
-./test/lab5/run-tests.sh
+./test/lab6/run-tests.sh
             \end{minted}
-
-            The test cases are listed below, and all passed on my machine:
-            \begin{minted}{bash}
-> test/lab5/assignment.hbn
-# begin AI code
-var a = 1;
-var b = 2;
-a = 10;
-print a; # Expected: 10
-
-# Chained assignment (evaluates right-to-left)
-a = b = 42;
-print a; # Expected: 42
-print b; # Expected: 42
-
-# Assignment expression value
-print (a = 99); # Expected: 99
-# end AI code
-
-> test/lab5/declarations.hbn
-# begin AI code
-# Initialized declarations
-var a = 10;
-var b = 20;
-print a + b; # Expected: 30
-
-# Uninitialized declaration (nil)
-var uninit;
-print uninit; # Expected: nil
-
-# Redeclaration in the same scope (adjust if you chose to disallow this)
-var a = "redeclared";
-print a; # Expected: redeclared
-# end AI code
-
-> test/lab5/error-invalid-target.hbn
-# begin AI code
-var a = 1;
-var b = 2;
-a + b = 3;
-# end AI code
-
-> test/lab5/error-runtime.hbn
-# begin AI code
-# 1. Accessing an undeclared variable
-print undefined_var;
-
-# 2. Assigning to an undeclared variable
-undeclared_var = 123;
-
-# 3. Accessing a block-scoped variable outside its block
-{
-  var local_only = "secret";
-}
-print local_only;
-# end AI code
-
-> test/lab5/error-syntax.hbn
-# begin AI code
-# 1. Missing variable name
-var = 10;
-
-# 2. Invalid assignment target (l-value check)
-var a = 1;
-var b = 2;
-a + b = 3;
-
-# 3. Unclosed block brace
-{
-  var x = 5;
-  print x;
-# end AI code
-
-> test/lab5/error-undefined-access.hbn
-# begin AI code
-{
-  var inside = 42;
-}
-print inside;
-# end AI code
-
-> test/lab5/error-undefined-assign.hbn
-# begin AI code
-not_declared = 10;
-# end AI code
-
-> test/lab5/error-unmatched-brace.hbn
-# begin AI code
-{
-  var a = 1;
-  print a;
-# end AI code
-
-> test/lab5/scope-mutation.hbn
-# begin AI code
-var x = "global";
-{
-  x = "modified in block";
-  var y = "local only";
-  print x; # modified in block
-  print y; # local only
-}
-print x; # modified in block
-# end AI code
-
-> test/lab5/scoping.hbn
-var a = "global a";
-var b = "global b";
-var c = "global c";
-{
-  var a = "outer a";
-  var b = "outer b";
-  {
-    var a = "inner a";
-    print a; # Expected: inner a
-    print b; # Expected: outer b
-    print c; # Expected: global c
-  }
-  print a; # Expected: outer a
-  print b; # Expected: outer b
-  print c; # Expected: global c
-}
-print a; # Expected: global a
-print b; # Expected: global b
-print c; # Expected: global c
-            \end{minted}
-
-        For the error test cases above, we obtain the following output:
-        \begin{minted}{bash}
-----------------------------------------
-Running: ./test/lab5/error-invalid-target.hbn
-----------------------------------------
-[line 4] Error at '=': Invalid variable assignment.
-[PASSED (Expected Error)] Exit code: 65
-
-----------------------------------------
-Running: ./test/lab5/error-runtime.hbn
-----------------------------------------
-[line 3] Unidentified variable 'undefined_var'.
-[PASSED (Expected Error)] Exit code: 70
-
-----------------------------------------
-Running: ./test/lab5/error-syntax.hbn
-----------------------------------------
-[line 3] Error at '=': Expected variable name.
-[line 8] Error at '=': Invalid variable assignment.
-[line 15] Error at end: Expected '}' after block.
-[PASSED (Expected Error)] Exit code: 65
-
-----------------------------------------
-Running: ./test/lab5/error-undefined-access.hbn
-----------------------------------------
-[line 5] Unidentified variable 'inside'.
-[PASSED (Expected Error)] Exit code: 70
-
-----------------------------------------
-Running: ./test/lab5/error-undefined-assign.hbn
-----------------------------------------
-[line 2] Unidentified variable 'not_declared'.
-[PASSED (Expected Error)] Exit code: 70
-
-----------------------------------------
-Running: ./test/lab5/error-unmatched-brace.hbn
-----------------------------------------
-[line 6] Error at end: Expected '}' after block.
-[PASSED (Expected Error)] Exit code: 65
-        \end{minted}
-
-        You can see all the new error messages there.
     \end{enumerate}
 
 \end{document}
