@@ -1,0 +1,15 @@
+# Fibonacci sequence
+var a = 0;
+var temp;
+for (var b = 1; a < 10; b = temp + b) {
+  print a;
+  temp = a;
+  a = b;
+}
+# Expected: 0
+# Expected: 1
+# Expected: 1
+# Expected: 2
+# Expected: 3
+# Expected: 5
+# Expected: 8

@@ -116,6 +116,7 @@ int main(int argc, char *argv[]) {
 			return run_file(argv[1], 1);
 		}
 	}
+
 	std::cout << "Too many arguments. Only one file allowed at a time."
 			  << '\n';
 	return 64;
