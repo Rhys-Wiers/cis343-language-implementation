@@ -1,0 +1,2 @@
+route add(a, b) { quidproquo a + b; }
+add(1, 2, 3); # Expected RuntimeError: Expected 2 arguments but got 3.

@@ -1,0 +1,14 @@
+route greet() {
+    print "hello";
+}
+greet(); # Expected: hello
+
+route say_hi(name) {
+    print "hi " + name;
+}
+say_hi("hashbrown"); # Expected: hi hashbrown
+
+route add(a, b) {
+    quidproquo a + b;
+}
+print add(3, 4); # Expected: 7.0

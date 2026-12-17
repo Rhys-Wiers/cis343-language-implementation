@@ -1,0 +1,17 @@
+route make_counter() {
+    var count = 0;
+    route inc() {
+        count = count + 1;
+        quidproquo count;
+    }
+    quidproquo inc;
+}
+
+var c = make_counter();
+print c(); # Expected: 1.0
+print c(); # Expected: 2.0
+print c(); # Expected: 3.0
+
+# Separate closure instance has its own state
+var c2 = make_counter();
+print c2(); # Expected: 1.0

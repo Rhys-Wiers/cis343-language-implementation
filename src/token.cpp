@@ -72,8 +72,8 @@ std::string to_string(TokenType type) {
 		return "TRUE";
 	case TokenType::While:
 		return "WHILE";
-	case TokenType::Fun:
-		return "FUN";
+	case TokenType::Route:
+		return "ROUTE";
 	case TokenType::Var:
 		return "VAR";
 	case TokenType::Print:

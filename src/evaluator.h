@@ -24,6 +24,8 @@ class Evaluator : public Visitor, public StmtVisitor {
 	void visit_var_stmt(const VariableStmt &stmt) override;
 	void visit_if(const IfStmt &stmt) override;
 	void visit_while(const WhileStmt &stmt) override;
+	void visit_route(const RouteStmt &stmt) override;
+	void visit_return(const ReturnStmt &stmt) override;
 	void visit_block(const Block &stmt) override;
 
 	// Expression Evaluation
@@ -31,15 +33,16 @@ class Evaluator : public Visitor, public StmtVisitor {
 	Value visit_literal(const LiteralExpr &expr) override;
 	Value visit_grouping(const GroupingExpr &expr) override;
 	Value visit_unary(const UnaryExpr &expr) override;
+	Value visit_call(const CallExpr &expr) override;
 	Value visit_binary(const BinaryExpr &expr) override;
 
 	Value visit_variable(const VariableExpr &expr) override;
 	Value visit_assign(const AssignExpr &expr) override;
+	void execute_block(const std::vector<std::unique_ptr<Stmt>> &statements, std::shared_ptr<Environment> block_env);
 
   private:
 	std::shared_ptr<Environment> env_ = std::make_shared<Environment>();
 
 	void check_number_operand(const Token &op, const Value &operand);
 	void check_number_operands(const Token &op, const Value &left, const Value &right);
-	void execute_block(const std::vector<std::unique_ptr<Stmt>> &statements, std::shared_ptr<Environment> block_env);
 };

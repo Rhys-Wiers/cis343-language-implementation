@@ -1,0 +1,23 @@
+route implicit_nil() {
+    var x = 1;
+}
+print implicit_nil(); # Expected: nil
+
+route bare_return() {
+    print "before";
+    quidproquo;
+    print "after"; # Should NOT print
+}
+print bare_return();
+# Expected:
+# before
+# nil
+
+route check_sign(n) {
+    if (n < 0) quidproquo "negative";
+    if (n == 0) quidproquo "zero";
+    quidproquo "positive";
+}
+print check_sign(-5); # Expected: negative
+print check_sign(0);  # Expected: zero
+print check_sign(8);  # Expected: positive

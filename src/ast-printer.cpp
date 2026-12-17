@@ -85,6 +85,40 @@ void AstPrinter::visit_while(const WhileStmt &stmt) {
 	out_ += ")";
 }
 
+Value AstPrinter::visit_call(const CallExpr &expr) {
+	std::vector<const Expr *> children;
+	children.push_back(expr.callee.get());
+	for (const auto &arg : expr.arguments) {
+		children.push_back(arg.get());
+	}
+	return parenthesize("call", children);
+}
+
+void AstPrinter::visit_route(const RouteStmt &stmt) {
+	out_ += "(route " + stmt.name.lexeme + "(";
+	for (size_t i = 0; i < stmt.params.size(); ++i) {
+		if (i > 0)
+			out_ += " ";
+		out_ += stmt.params[i].lexeme;
+	}
+	out_ += ")";
+	for (const auto &s : stmt.body) {
+		if (s != nullptr) {
+			out_ += " ";
+			s->accept(*this);
+		}
+	}
+	out_ += ")";
+}
+
+void AstPrinter::visit_return(const ReturnStmt &stmt) {
+	out_ += "(return";
+	if (stmt.value != nullptr) {
+		out_ += " " + to_string(stmt.value->accept(*this));
+	}
+	out_ += ")";
+}
+
 void AstPrinter::visit_block(const Block &stmt) {
 	out_ += "(block";
 

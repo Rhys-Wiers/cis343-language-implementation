@@ -37,6 +37,8 @@ class Parser {
 	StmtPtr if_statement();
 	StmtPtr while_statement();
 	StmtPtr for_statement();
+	StmtPtr route_statement();
+	StmtPtr return_statement();
 	std::vector<StmtPtr> block();
 
 	// grammar rules, in order of precedence
@@ -49,6 +51,8 @@ class Parser {
 	ExprPtr term();
 	ExprPtr factor();
 	ExprPtr unary();
+	ExprPtr call();
+	ExprPtr finish_call(ExprPtr callee);
 	ExprPtr primary();
 
 	// helpers & error recovery

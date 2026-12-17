@@ -11,6 +11,8 @@ class PrintStmt;
 class VariableStmt;
 class IfStmt;
 class WhileStmt;
+class RouteStmt;
+class ReturnStmt;
 class Block;
 
 using StmtPtr = std::unique_ptr<Stmt>;
@@ -23,6 +25,8 @@ class StmtVisitor {
 	virtual void visit_var_stmt(const VariableStmt &stmt) = 0;
 	virtual void visit_if(const IfStmt &stmt) = 0;
 	virtual void visit_while(const WhileStmt &stmt) = 0;
+	virtual void visit_route(const RouteStmt &stmt) = 0;
+	virtual void visit_return(const ReturnStmt &stmt) = 0;
 	virtual void visit_block(const Block &stmt) = 0;
 };
 
@@ -87,6 +91,34 @@ class WhileStmt : public Stmt {
 
 	void accept(StmtVisitor &visitor) const override {
 		visitor.visit_while(*this);
+	}
+};
+
+class RouteStmt : public Stmt {
+  public:
+	Token name;
+	std::vector<Token> params;
+	std::vector<StmtPtr> body;
+
+	RouteStmt(Token name, std::vector<Token> params, std::vector<StmtPtr> body)
+		: name(std::move(name)),
+		  params(std::move(params)),
+		  body(std::move(body)) {}
+
+	void accept(StmtVisitor &visitor) const override {
+		visitor.visit_route(*this);
+	}
+};
+
+class ReturnStmt : public Stmt {
+  public:
+	ExprPtr value;
+
+	ReturnStmt(ExprPtr value)
+		: value(std::move(value)) {}
+
+	void accept(StmtVisitor &visitor) const override {
+		visitor.visit_return(*this);
 	}
 };
 

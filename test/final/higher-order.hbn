@@ -1,0 +1,10 @@
+route double_it(x) {
+    quidproquo x * 2;
+}
+
+route apply(fn, val) {
+    quidproquo fn(val);
+}
+
+print apply(double_it, 6); # Expected: 12.0
+print double_it;           # Expected: <fn double_it>

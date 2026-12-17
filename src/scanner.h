@@ -17,7 +17,7 @@ class Scanner {
 	std::vector<Token> tokens_;
 	void scan_token();
 	void add_token(TokenType);
-	void add_token(TokenType, Literal);
+	void add_token(TokenType, Value);
 	char advance();
 	const char peek();
 	const char peek_next();

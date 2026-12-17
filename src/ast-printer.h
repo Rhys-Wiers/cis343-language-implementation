@@ -26,6 +26,10 @@ class AstPrinter : public Visitor, public StmtVisitor {
 	void visit_while(const WhileStmt &stmt) override;
 	void visit_block(const Block &stmt) override;
 
+	Value visit_call(const CallExpr &expr) override;
+	void visit_route(const RouteStmt &stmt) override;
+	void visit_return(const ReturnStmt &stmt) override;
+
   private:
 	// shared helper: "(" + name + " " + each child's printed form + ")"
 	std::string parenthesize(const std::string &name,

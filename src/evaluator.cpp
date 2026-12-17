@@ -1,4 +1,5 @@
 #include "evaluator.h"
+#include "callable.h"
 #include <cmath>
 #include <iostream>
 #include <memory>
@@ -45,6 +46,43 @@ void Evaluator::visit_while(const WhileStmt &stmt) {
 	while (is_truthy(evaluate(*stmt.condition))) {
 		evaluate(*stmt.body);
 	}
+}
+
+void Evaluator::visit_route(const RouteStmt &stmt) {
+	auto function = std::make_shared<HbRoute>(&stmt, env_);
+	env_->define(stmt.name.lexeme, function);
+}
+
+void Evaluator::visit_return(const ReturnStmt &stmt) {
+	Value value = std::monostate{};
+	if (stmt.value != nullptr) {
+		value = evaluate(*stmt.value);
+	}
+	throw ReturnException{value};
+}
+
+Value Evaluator::visit_call(const CallExpr &expr) {
+	Value callee = evaluate(*expr.callee);
+
+	std::vector<Value> arguments;
+	for (const auto &argument : expr.arguments) {
+		arguments.push_back(evaluate(*argument));
+	}
+
+	auto *callable_ptr = std::get_if<std::shared_ptr<Callable>>(&callee);
+	if (!callable_ptr || !(*callable_ptr)) {
+		throw RuntimeError(expr.paren, "Can only call functions and classes.");
+	}
+
+	const auto &function = *callable_ptr;
+	if (static_cast<int>(arguments.size()) != function->arity()) {
+		throw RuntimeError(
+			expr.paren,
+			"Expected " + std::to_string(function->arity()) +
+				" arguments but got " + std::to_string(arguments.size()) + ".");
+	}
+
+	return function->call(*this, arguments);
 }
 
 void Evaluator::visit_block(const Block &stmt) {
@@ -168,4 +206,27 @@ void Evaluator::execute_block(const std::vector<std::unique_ptr<Stmt>> &statemen
 		throw;
 	}
 	this->env_ = previous;
+}
+
+int HbRoute::arity() const {
+	return static_cast<int>(declaration->params.size());
+}
+
+std::string HbRoute::to_string() const {
+	return "<fn " + declaration->name.lexeme + ">";
+}
+
+Value HbRoute::call(Evaluator &evaluator, const std::vector<Value> &arguments) {
+	auto env = std::make_shared<Environment>(closure);
+	for (size_t i = 0; i < declaration->params.size(); ++i) {
+		env->define(declaration->params[i].lexeme, arguments[i]);
+	}
+
+	try {
+		evaluator.execute_block(declaration->body, env);
+	} catch (const ReturnException &ret) {
+		return ret.value;
+	}
+
+	return std::monostate{}; // Implicit nil return
 }

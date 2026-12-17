@@ -34,7 +34,7 @@ Value UnaryExpr::accept(Visitor &v) const {
 }
 
 // ---------------- LiteralExpr ----------------
-LiteralExpr::LiteralExpr(Literal v)
+LiteralExpr::LiteralExpr(Value v)
 	: val(std::move(v)) {}
 
 Value LiteralExpr::accept(Visitor &v) const {
@@ -47,4 +47,11 @@ GroupingExpr::GroupingExpr(ExprPtr e)
 
 Value GroupingExpr::accept(Visitor &v) const {
 	return v.visit_grouping(*this);
+}
+
+CallExpr::CallExpr(ExprPtr c, Token p, std::vector<ExprPtr> a)
+	: callee(std::move(c)), paren(std::move(p)), arguments(std::move(a)) {}
+
+Value CallExpr::accept(Visitor &v) const {
+	return v.visit_call(*this);
 }

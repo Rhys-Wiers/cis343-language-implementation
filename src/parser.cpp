@@ -4,6 +4,7 @@
 #include "token.h"
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -30,6 +31,8 @@ StmtPtr Parser::declaration() {
 	try {
 		if (match({TokenType::Var})) {
 			return var_declaration();
+		} else if (match({TokenType::Route})) {
+			return route_statement();
 		}
 		return statement();
 	} catch (const ParseError &) {
@@ -50,6 +53,8 @@ StmtPtr Parser::statement() {
 			return for_statement();
 		} else if (match({TokenType::LeftBrace})) {
 			return std::make_unique<Block>(block());
+		} else if (match({TokenType::Return})) {
+			return return_statement();
 		}
 		return expression_statement();
 	} catch (const ParseError &) {
@@ -156,6 +161,39 @@ StmtPtr Parser::for_statement() {
 	}
 
 	return body;
+}
+
+StmtPtr Parser::route_statement() {
+	Token name = consume(TokenType::Identifier, "Expected route name in declaration.");
+	consume(TokenType::LeftParen, "Expected '(' after route declaration.");
+
+	std::vector<Token> args;
+
+	if (!check(TokenType::RightParen)) {
+		do {
+			if (args.size() > 255)
+				error(peek(), "Too many parameters in function definition.");
+			args.push_back(consume(TokenType::Identifier, "Expected identifier in route signature."));
+		} while (match({TokenType::Comma}));
+	}
+
+	consume(TokenType::RightParen, "Expected ')' at end of route signature.");
+	consume(TokenType::LeftBrace, "Expected '{' before route body.");
+	std::vector<StmtPtr> body = block();
+
+	return std::make_unique<RouteStmt>(std::move(name), std::move(args), std::move(body));
+}
+
+StmtPtr Parser::return_statement() {
+	ExprPtr value = nullptr;
+
+	if (!check(TokenType::SemiColon)) {
+		value = expression();
+	}
+
+	consume(TokenType::SemiColon, "Expected semicolon at end of return statement.");
+
+	return std::make_unique<ReturnStmt>(std::move(value));
 }
 
 std::vector<StmtPtr> Parser::block() {
@@ -265,7 +303,40 @@ ExprPtr Parser::unary() {
 		ExprPtr right = unary();
 		return std::make_unique<UnaryExpr>(op, std::move(right));
 	}
-	return primary();
+	return call();
+}
+
+ExprPtr Parser::call() {
+	ExprPtr expr = primary();
+
+	while (true) {
+		if (match({TokenType::LeftParen}))
+			expr = finish_call(std::move(expr));
+		else
+			break;
+	}
+
+	return expr;
+}
+
+ExprPtr Parser::finish_call(ExprPtr callee) {
+	std::vector<ExprPtr> args;
+
+	if (!check(TokenType::RightParen)) {
+		do {
+			if (args.size() >= 255) {
+				error(peek(), "Too many arguments.");
+			}
+			args.push_back(expression());
+		} while (match({TokenType::Comma}));
+	}
+
+	Token paren = consume(TokenType::RightParen, "Expected ')' after arguments.");
+
+	return std::make_unique<CallExpr>(
+		std::move(callee),
+		paren,
+		std::move(args));
 }
 
 // primary -> true | false | nil | NUMBER | STRING | "(" expression ")"
@@ -303,7 +374,7 @@ void Parser::synchronize() {
 
 		if (peek().type == TokenType::Class) {
 			return;
-		} else if (peek().type == TokenType::Fun) {
+		} else if (peek().type == TokenType::Route) {
 			return;
 		} else if (peek().type == TokenType::Var) {
 			return;

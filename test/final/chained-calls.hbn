@@ -1,0 +1,8 @@
+route make_adder(a) {
+    route inner(b) {
+        quidproquo a + b;
+    }
+    quidproquo inner;
+}
+
+print make_adder(10)(5); # Expected: 15.0

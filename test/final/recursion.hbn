@@ -1,0 +1,11 @@
+route fact(n) {
+    if (n <= 1) quidproquo 1;
+    quidproquo n * fact(n - 1);
+}
+print fact(5); # Expected: 120.0
+
+route fib(n) {
+    if (n <= 1) quidproquo n;
+    quidproquo fib(n - 1) + fib(n - 2);
+}
+print fib(7); # Expected: 13.0

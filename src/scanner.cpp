@@ -12,11 +12,12 @@ static std::unordered_map<std::string, TokenType> keywords = {
 	{"for", TokenType::For},
 	{"if", TokenType::If},
 	{"nil", TokenType::Nil},
-	{"return", TokenType::Return},
+	{"quidproquo", TokenType::Return},
 	{"true", TokenType::True},
 	{"while", TokenType::While},
 	{"print", TokenType::Print},
 	{"var", TokenType::Var},
+	{"route", TokenType::Route},
 };
 
 // Initialize scanner with the source that we are scanning
@@ -51,7 +52,7 @@ bool Scanner::match(char expected) {
 
 void Scanner::add_token(TokenType type) { add_token(type, std::monostate{}); }
 
-void Scanner::add_token(TokenType type, Literal literal) {
+void Scanner::add_token(TokenType type, Value literal) {
 	std::string text = source_.substr(start_, current_ - start_);
 	tokens_.push_back(Token{type, text, literal, line_});
 }

@@ -1,4 +1,5 @@
 #include "value.h"
+#include "callable.h"
 #include <iomanip>
 #include <sstream>
 #include <variant>
@@ -28,6 +29,10 @@ bool is_equal(const Value &a, const Value &b) {
 	if (auto *ba = std::get_if<bool>(&a)) {
 		if (auto *bb = std::get_if<bool>(&b))
 			return *ba == *bb;
+	}
+	if (auto *ra = std::get_if<std::shared_ptr<Callable>>(&a)) {
+		if (auto *rb = std::get_if<std::shared_ptr<Callable>>(&b))
+			return *ra == *rb;
 	}
 
 	const double *num = std::get_if<double>(&a);
@@ -66,6 +71,9 @@ std::string to_string(const Value &val) {
 		}
 		//------------ end AI code ---------------
 		return text;
+	}
+	if (auto *r = std::get_if<std::shared_ptr<Callable>>(&val)) {
+		return (*r)->to_string();
 	}
 	if (auto *s = std::get_if<std::string>(&val)) {
 		return *s;

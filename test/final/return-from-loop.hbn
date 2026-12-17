@@ -1,0 +1,10 @@
+route find_first_divisible(limit, divisor) {
+    for (var i = 1; i <= limit; i = i + 1) {
+        if (i % divisor == 0) {
+            quidproquo i;
+        }
+    }
+    quidproquo -1;
+}
+print find_first_divisible(10, 3); # Expected: 3.0
+print find_first_divisible(5, 7);  # Expected: -1.0

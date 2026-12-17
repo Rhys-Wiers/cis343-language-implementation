@@ -47,7 +47,7 @@ enum class TokenType {
 	True,
 	While,
 	Print,
-	Fun,
+	Route,
 	Var,
 
 	EoF
