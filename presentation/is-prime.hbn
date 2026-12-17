@@ -1,0 +1,28 @@
+
+route is_prime(n) {
+    if (n < 0 || n % 1 != 0) {
+        print "Error: is_prime requires a non-negative integer.";
+        quidproquo nil;
+    }
+    if (n == 0) quidproquo "I'm not sure about that one.";
+    if (n == 1) quidproquo false;
+    if (n == 2) quidproquo true;
+    if (n % 2 == 0) quidproquo false;
+
+    for (var i = 3; i * i <= n; i = i + 2) {
+        if (n % i == 0) {
+            quidproquo false;
+        }
+    }
+
+    quidproquo true;
+}
+
+print is_prime(2);      # Expected: true
+print is_prime(1021);   # Expected: true
+print is_prime(1023);   # Expected: false
+print is_prime(9);      # Expected: false
+print is_prime(3.14);   # Expected: error
+print is_prime(0);   # Expected: error
+print is_prime(-3);   # Expected: error
+print is_prime("42");   # Expected: error

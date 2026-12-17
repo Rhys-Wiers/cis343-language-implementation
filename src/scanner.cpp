@@ -194,7 +194,7 @@ void Scanner::scan_token() {
 	case '/':
 		// check if it's a comment
 		if (match('#')) {
-			while (peek() != '#' && peek_next() != '/' && !is_at_end()) {
+			while (peek() != '#' || peek_next() != '/' && !is_at_end()) {
 				if (peek() == '\n')
 					++line_;
 				advance();
